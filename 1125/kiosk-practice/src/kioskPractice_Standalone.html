@@ -1,0 +1,2405 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>천천히 주문</title>
+
+    <style>
+      :root {
+        --bg: #f6f5f0;
+        --paper: #ffffff;
+        --ink: #253b34;
+        --muted: #56665f;
+        --green: #285b47;
+        --pale: #eaf1e8;
+        --line: #d9dfd6;
+        --shadow: 0 12px 32px rgba(28, 54, 42, 0.06);
+        font-size: 18px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          system-ui,
+          -apple-system,
+          "Noto Sans KR",
+          "Malgun Gothic",
+          sans-serif;
+        line-height: 1.6;
+        word-break: keep-all;
+      }
+
+      body.large {
+        font-size: 1.2rem;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        min-height: 52px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: white;
+        color: var(--ink);
+        padding: 12px 20px;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          transform 0.15s;
+      }
+
+      button:hover:not(:disabled) {
+        background: #f0f4ee;
+      }
+
+      button:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      button:focus-visible,
+      a:focus-visible {
+        outline: 4px solid #ca742b;
+        outline-offset: 4px;
+      }
+
+      button:disabled {
+        opacity: 0.48;
+        cursor: not-allowed;
+      }
+
+      .primary {
+        background: var(--green);
+        border-color: var(--green);
+        color: white;
+      }
+
+      .primary:hover:not(:disabled) {
+        background: #194231;
+      }
+
+      .secondary {
+        background: var(--pale);
+        border-color: transparent;
+      }
+
+      .danger {
+        color: #a02e2e;
+      }
+
+      .subtle {
+        font-size: 0.85em;
+        color: var(--muted);
+      }
+
+      .eyebrow {
+        font-size: 0.76em;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        color: var(--green);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 5vw, 3.3rem);
+        line-height: 1.25;
+        letter-spacing: -0.045em;
+      }
+
+      h2 {
+        font-size: 1.7em;
+        line-height: 1.35;
+        letter-spacing: -0.035em;
+      }
+
+      h3 {
+        font-size: 1.12em;
+      }
+
+      .wrap {
+        max-width: 1160px;
+        margin: auto;
+        padding: 0 28px;
+      }
+
+      header {
+        border-bottom: 1px solid var(--line);
+        background: white;
+      }
+
+      .header-inner {
+        min-height: 96px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding-top: 15px;
+        padding-bottom: 15px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 16px;
+        background: var(--green);
+        color: white;
+        font-size: 26px;
+      }
+
+      .brand strong {
+        font-size: 1.15em;
+        display: block;
+        letter-spacing: -0.05em;
+      }
+
+      .brand small {
+        display: block;
+        font-size: 0.68em;
+        color: var(--muted);
+      }
+
+      .tools {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .tools button {
+        font-size: 0.79em;
+        padding: 9px 13px;
+        min-height: 44px;
+      }
+
+      .tools button[aria-pressed="true"] {
+        background: var(--pale);
+        border-color: var(--green);
+      }
+
+      .notice {
+        font-size: 0.8em;
+        text-align: center;
+        background: #f5eddb;
+        padding: 9px 16px;
+        color: #654d25;
+      }
+
+      main {
+        min-height: 65vh;
+        padding-top: 34px;
+        padding-bottom: 50px;
+      }
+
+      .panel {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: var(--shadow);
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        align-items: center;
+        gap: 40px;
+        padding-top: 20px;
+      }
+
+      .hero p {
+        color: var(--muted);
+      }
+
+      .hero .primary {
+        padding: 16px 34px;
+        font-size: 1.15em;
+        margin: 10px 0;
+      }
+
+      .pill {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 100px;
+        background: var(--pale);
+        color: var(--green);
+        font-size: 0.8em;
+        font-weight: 700;
+        margin-bottom: 20px;
+      }
+
+      .hero-card {
+        text-align: center;
+        background: #e8eee2;
+        padding: 42px 25px;
+      }
+
+      .hero-cup {
+        font-size: 100px;
+        line-height: 1.5;
+      }
+
+      .mini-steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 24px;
+      }
+
+      .mini-steps div {
+        background: rgba(255, 255, 255, 0.75);
+        border-radius: 12px;
+        padding: 14px 6px;
+        font-size: 0.78em;
+      }
+
+      .mini-steps strong {
+        display: block;
+        font-size: 1.2em;
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-top: 38px;
+      }
+
+      .feature-grid .panel {
+        padding: 23px;
+      }
+
+      .feature-grid h3 {
+        margin-bottom: 8px;
+      }
+
+      .feature-grid p {
+        font-size: 0.88em;
+        margin-bottom: 0;
+        color: var(--muted);
+      }
+
+      .steps {
+        display: flex;
+        gap: 7px;
+        list-style: none;
+        padding: 0;
+        margin: 0 0 25px;
+      }
+
+      .steps li {
+        flex: 1;
+        padding: 10px 8px;
+        border-bottom: 3px solid var(--line);
+        color: var(--muted);
+        font-size: 0.85em;
+      }
+
+      .steps li.active {
+        border-color: var(--green);
+        color: var(--green);
+        font-weight: 800;
+      }
+
+      .steps li.done {
+        border-color: #9eb7a0;
+      }
+
+      .heading-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+
+      .heading-row h2 {
+        margin-bottom: 6px;
+      }
+
+      .guide {
+        border-left: 5px solid var(--green);
+        background: var(--pale);
+        border-radius: 0 12px 12px 0;
+        padding: 16px 20px;
+        margin: 20px 0 25px;
+      }
+
+      .guide strong {
+        display: block;
+      }
+
+      .guide p {
+        margin: 4px 0 0;
+        font-size: 0.93em;
+      }
+
+      .choice-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      .choice {
+        padding: 32px 20px;
+        text-align: center;
+        min-height: 160px;
+        border: 2px solid var(--line);
+      }
+
+      .choice .symbol {
+        font-size: 45px;
+        display: block;
+        margin-bottom: 10px;
+      }
+
+      .choice strong {
+        display: block;
+        font-size: 1.25em;
+      }
+
+      .choice small {
+        font-size: 0.8em;
+        font-weight: 400;
+        color: var(--muted);
+      }
+
+      .selected {
+        border-color: var(--green) !important;
+        background: var(--pale) !important;
+        color: var(--green);
+      }
+
+      .actions {
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 28px;
+        flex-wrap: wrap;
+      }
+
+      .menu-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+
+      .tabs button {
+        padding: 9px 17px;
+        min-height: 46px;
+      }
+
+      .products {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .product {
+        padding: 0;
+        overflow: hidden;
+        text-align: left;
+        border-radius: 20px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .product:hover:not(:disabled) {
+        border-color: var(--green);
+      }
+
+      .product-art {
+        width: 100%;
+        height: 125px;
+        display: grid;
+        place-items: center;
+        font-size: 58px;
+      }
+
+      .product-info {
+        padding: 18px;
+        display: block;
+      }
+
+      .product-info strong {
+        display: block;
+        font-size: 1.05em;
+        margin-bottom: 5px;
+      }
+
+      .product-info small {
+        display: block;
+        font-weight: 400;
+        color: var(--muted);
+        font-size: 0.77em;
+        min-height: 2.7em;
+      }
+
+      .product-info .price {
+        display: block;
+        margin-top: 12px;
+        color: var(--green);
+      }
+
+      .cart-side {
+        position: sticky;
+        top: 20px;
+        padding: 24px;
+      }
+
+      .cart-side h3 {
+        margin-bottom: 4px;
+      }
+
+      .cart-side ul {
+        padding: 0;
+        list-style: none;
+        margin: 20px 0;
+        max-height: 360px;
+        overflow: auto;
+      }
+
+      .cart-side li {
+        padding: 13px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 0.85em;
+      }
+
+      .cart-side li small {
+        display: block;
+        color: var(--muted);
+      }
+
+      .full {
+        width: 100%;
+      }
+
+      .sum {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        font-weight: 800;
+        font-size: 1.15em;
+        padding: 18px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .empty {
+        text-align: center;
+        padding: 40px 15px;
+        color: var(--muted);
+      }
+
+      .cart-item {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 22px 0;
+        border-bottom: 1px solid var(--line);
+        flex-wrap: wrap;
+      }
+
+      .cart-icon {
+        width: 70px;
+        height: 70px;
+        display: grid;
+        place-items: center;
+        font-size: 35px;
+        border-radius: 16px;
+      }
+
+      .cart-detail {
+        flex: 1;
+        min-width: 170px;
+      }
+
+      .cart-detail strong {
+        display: block;
+      }
+
+      .cart-detail small {
+        color: var(--muted);
+        display: block;
+      }
+
+      .qty {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .qty button {
+        width: 48px;
+        min-height: 48px;
+        padding: 6px;
+      }
+
+      .qty output {
+        min-width: 24px;
+        text-align: center;
+        font-weight: 800;
+      }
+
+      .item-total {
+        min-width: 95px;
+        text-align: right;
+        font-weight: 800;
+      }
+
+      .payment-layout {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 24px;
+      }
+
+      .receipt-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 0;
+        font-size: 0.93em;
+      }
+
+      .receipt-line small {
+        color: var(--muted);
+      }
+
+      .success {
+        text-align: center;
+        max-width: 800px;
+        margin: auto;
+      }
+
+      .success-mark {
+        width: 84px;
+        height: 84px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--pale);
+        color: var(--green);
+        font-size: 45px;
+        margin: 0 auto 22px;
+      }
+
+      .order-number {
+        font-size: 1.8em;
+        font-weight: 900;
+        letter-spacing: 0.05em;
+        background: var(--pale);
+        padding: 18px;
+        border-radius: 15px;
+        margin: 24px 0;
+      }
+
+      .success .receipt {
+        text-align: left;
+        margin: 25px 0;
+      }
+
+      footer {
+        text-align: center;
+        font-size: 0.76em;
+        color: var(--muted);
+        padding: 25px;
+        border-top: 1px solid var(--line);
+      }
+
+      dialog {
+        width: min(570px, calc(100% - 28px));
+        max-height: 90vh;
+        border: 0;
+        border-radius: 24px;
+        padding: 0;
+        color: var(--ink);
+        box-shadow: 0 24px 80px #14261e44;
+      }
+
+      dialog::backdrop {
+        background: #182d246b;
+      }
+
+      .dialog-inner {
+        padding: 28px;
+      }
+
+      .dialog-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .dialog-title h2 {
+        font-size: 1.5em;
+        margin: 0;
+      }
+
+      .close {
+        padding: 5px 12px;
+        font-size: 1.4em;
+        min-height: 46px;
+      }
+
+      .option-title {
+        font-size: 1em;
+        margin: 22px 0 9px;
+      }
+
+      .option-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .option-row button {
+        flex: 1;
+        min-width: 120px;
+      }
+
+      .option-row small {
+        display: block;
+        font-size: 0.75em;
+        font-weight: 400;
+      }
+
+      .modal-help {
+        color: var(--muted);
+        font-size: 0.9em;
+        margin: 14px 0 0;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #233d32;
+        color: white;
+        border-radius: 15px;
+        padding: 15px 23px;
+        box-shadow: var(--shadow);
+        z-index: 20;
+        max-width: 90%;
+        text-align: center;
+      }
+
+      .error-box {
+        padding: 18px;
+        border: 1px solid #e7b8b8;
+        background: #fff1f1;
+        border-radius: 12px;
+        color: #8e2525;
+        margin: 16px 0;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      @media (min-width: 900px) {
+        .products {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 760px) {
+        .wrap {
+          padding-left: 18px;
+          padding-right: 18px;
+        }
+
+        .header-inner {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 12px;
+        }
+
+        .brand-mark {
+          width: 42px;
+          height: 42px;
+        }
+
+        .hero,
+        .menu-layout,
+        .payment-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .hero {
+          gap: 25px;
+        }
+
+        .hero-card {
+          padding: 24px;
+        }
+
+        .hero-cup {
+          font-size: 70px;
+        }
+
+        .feature-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .panel {
+          padding: 22px;
+        }
+
+        .cart-side {
+          position: static;
+        }
+
+        .steps li {
+          font-size: 0.73em;
+          padding: 8px 3px;
+        }
+
+        .choice {
+          padding: 22px 12px;
+        }
+
+        .heading-row {
+          flex-wrap: wrap;
+        }
+
+        .product-info {
+          padding: 14px;
+        }
+
+        .product-art {
+          height: 110px;
+        }
+
+        .cart-item {
+          gap: 12px;
+        }
+
+        .item-total {
+          margin-left: auto;
+        }
+
+        .actions > button {
+          flex: 1;
+        }
+
+        h1 {
+          font-size: 2.3em;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+
+      @media print {
+        header,
+        .notice,
+        .actions,
+        .tools,
+        footer,
+        .toast {
+          display: none !important;
+        }
+
+        .panel {
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="wrap header-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">☕</span>
+
+          <div>
+            <strong>천천히 주문</strong>
+            <small>틀려도 괜찮은 키오스크 연습장</small>
+          </div>
+        </div>
+
+        <div class="tools" aria-label="화면 설정">
+          <button id="guideToggle" aria-pressed="true">안내 모드 켜짐</button>
+
+          <button id="fontToggle" aria-pressed="false">큰 글씨</button>
+
+          <button id="homeButton">처음으로</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="notice">
+      연습 전용 사이트입니다. 실제 주문이나 결제가 이루어지지 않습니다.
+    </div>
+
+    <main id="main" class="wrap">
+      <div class="panel" role="status">
+        연습장을 준비하고 있어요. 잠시만 기다려 주세요.
+      </div>
+    </main>
+
+    <footer>
+      천천히 주문 · 카페 키오스크 연습 프로젝트
+      <br />
+      개인정보를 입력하지 않습니다. 연습 내용은 새로고침하면 초기화됩니다.
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <div id="announcer" class="sr-only" aria-live="polite"></div>
+
+    <dialog id="optionDialog" aria-labelledby="optionTitle">
+      <div id="optionContent" class="dialog-inner"></div>
+    </dialog>
+
+    <script>
+      "use strict";
+
+      /*
+      Code.gs의 함수와 연결됩니다.
+
+      getInitialData()
+      submitPracticeOrder(payload)
+
+      연습 내용은 메모리에만 저장합니다.
+      실제 결제나 개인정보 수집은 하지 않습니다.
+    */
+
+      /* Google Apps Script 없이 사용하는 브라우저 내장 메뉴 데이터 */
+      const INITIAL_DATA = {
+        shopName: "천천히 주문",
+        sizes: [
+          { id: "regular", name: "기본", extra: 0 },
+          { id: "large", name: "크게", extra: 500 },
+        ],
+        menu: [
+          {
+            id: "americano",
+            name: "아메리카노",
+            category: "커피",
+            price: 3000,
+            emoji: "☕",
+            description: "깔끔하고 진한 커피",
+            temperatures: ["HOT", "ICE"],
+            color: "#F0E2D2",
+          },
+          {
+            id: "latte",
+            name: "카페라테",
+            category: "커피",
+            price: 3800,
+            emoji: "☕",
+            description: "커피에 부드러운 우유를 더했어요",
+            temperatures: ["HOT", "ICE"],
+            color: "#EEE0CE",
+          },
+          {
+            id: "vanilla",
+            name: "바닐라라테",
+            category: "커피",
+            price: 4200,
+            emoji: "🥛",
+            description: "달콤한 바닐라 향의 우유 커피",
+            temperatures: ["HOT", "ICE"],
+            color: "#FFF0CC",
+          },
+          {
+            id: "chocolate",
+            name: "초코라테",
+            category: "논커피",
+            price: 4000,
+            emoji: "🍫",
+            description: "커피 없이 달콤한 초콜릿 음료",
+            temperatures: ["HOT", "ICE"],
+            color: "#F2DFD8",
+          },
+          {
+            id: "matcha",
+            name: "말차라테",
+            category: "논커피",
+            price: 4300,
+            emoji: "🍵",
+            description: "말차와 우유가 어우러진 음료",
+            temperatures: ["HOT", "ICE"],
+            color: "#E7EBCF",
+          },
+          {
+            id: "strawberry",
+            name: "딸기우유",
+            category: "논커피",
+            price: 4500,
+            emoji: "🍓",
+            description: "딸기와 우유로 만든 차가운 음료",
+            temperatures: ["ICE"],
+            color: "#FBE0E4",
+          },
+          {
+            id: "lemon",
+            name: "레몬에이드",
+            category: "차·에이드",
+            price: 4200,
+            emoji: "🍋",
+            description: "상큼한 레몬 탄산음료",
+            temperatures: ["ICE"],
+            color: "#FFF4C4",
+          },
+          {
+            id: "peach",
+            name: "복숭아 아이스티",
+            category: "차·에이드",
+            price: 3500,
+            emoji: "🍑",
+            description: "은은한 복숭아 향의 차가운 차",
+            temperatures: ["ICE"],
+            color: "#FFE5D1",
+          },
+        ],
+      };
+
+      const state = {
+        data: null,
+        screen: "home",
+        guide: true,
+        large: false,
+        dining: null,
+        category: "전체",
+        cart: [],
+        payment: null,
+        draft: null,
+        busy: false,
+        result: null,
+        payError: "",
+      };
+
+      const $ = (selector) => document.querySelector(selector);
+
+      const main = $("#main");
+      const dialog = $("#optionDialog");
+
+      let toastTimer;
+
+      const money = (value) => Number(value).toLocaleString("ko-KR") + "원";
+
+      const esc = (value) =>
+        String(value).replace(
+          /[&<>"']/g,
+          (character) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[character],
+        );
+
+      const productById = (id) =>
+        state.data.menu.find((product) => product.id === id);
+
+      const sizeById = (id) => state.data.sizes.find((size) => size.id === id);
+
+      const tempName = (temperature) =>
+        temperature === "HOT" ? "따뜻하게" : "차갑게";
+
+      const unitPrice = (item) =>
+        productById(item.id).price + sizeById(item.size).extra;
+
+      const totalPrice = () =>
+        state.cart.reduce(
+          (sum, item) => sum + unitPrice(item) * item.quantity,
+          0,
+        );
+
+      const totalQuantity = () =>
+        state.cart.reduce((sum, item) => sum + item.quantity, 0);
+
+      const itemKey = (item) =>
+        [item.id, item.temperature, item.size].join(":");
+
+      const diningName = () => (state.dining === "here" ? "매장 이용" : "포장");
+
+      function toast(message) {
+        clearTimeout(toastTimer);
+
+        $("#toast").textContent = message;
+        $("#toast").hidden = false;
+
+        toastTimer = setTimeout(() => {
+          $("#toast").hidden = true;
+        }, 3200);
+      }
+
+      function announce(message) {
+        $("#announcer").textContent = message;
+      }
+
+      function guide(title, text) {
+        if (!state.guide) {
+          return "";
+        }
+
+        return `
+        <aside class="guide">
+          <strong>${esc(title)}</strong>
+          <p>${esc(text)}</p>
+        </aside>
+      `;
+      }
+
+      function steps(active) {
+        const names = ["이용 방법", "메뉴 선택", "주문 확인", "결제 연습"];
+
+        return `
+        <ol class="steps" aria-label="주문 진행 단계">
+          ${names
+            .map(
+              (name, index) => `
+            <li
+              class="${
+                index === active ? "active" : index < active ? "done" : ""
+              }"
+              ${index === active ? 'aria-current="step"' : ""}
+            >
+              ${index + 1}. ${name}
+            </li>
+          `,
+            )
+            .join("")}
+        </ol>
+      `;
+      }
+
+      function selected(value) {
+        return value ? " selected" : "";
+      }
+
+      function go(screen) {
+        state.screen = screen;
+
+        render();
+
+        window.scrollTo({
+          top: 0,
+          behavior: "auto",
+        });
+
+        const heading = main.querySelector("h1, h2");
+
+        if (heading) {
+          heading.setAttribute("tabindex", "-1");
+          heading.focus({
+            preventScroll: true,
+          });
+        }
+      }
+
+      function render() {
+        $("#guideToggle").setAttribute("aria-pressed", String(state.guide));
+
+        $("#guideToggle").textContent = state.guide
+          ? "안내 모드 켜짐"
+          : "안내 모드 꺼짐";
+
+        $("#fontToggle").setAttribute("aria-pressed", String(state.large));
+
+        $("#fontToggle").textContent = state.large ? "큰 글씨 켜짐" : "큰 글씨";
+
+        document.body.classList.toggle("large", state.large);
+
+        $("#homeButton").disabled = state.busy || !state.data;
+
+        $("#guideToggle").disabled = state.busy || !state.data;
+
+        if (!state.data) {
+          return;
+        }
+
+        const screens = {
+          home: renderHome,
+          dining: renderDining,
+          menu: renderMenu,
+          cart: renderCart,
+          payment: renderPayment,
+          complete: renderComplete,
+        };
+
+        main.innerHTML = screens[state.screen]();
+      }
+
+      /* 시작 화면 */
+      function renderHome() {
+        return `
+        <section class="hero">
+          <div>
+            <span class="pill">
+              실제 결제 없는 안전한 연습
+            </span>
+
+            <h1>
+              서두르지 않아도
+              <br>
+              괜찮아요.
+            </h1>
+
+            <p>
+              메뉴 고르기부터 결제 연습까지.
+              <br>
+              나만의 속도로, 몇 번이든 다시 해보세요.
+            </p>
+
+            <button
+              class="primary"
+              data-action="start"
+            >
+              주문 연습 시작하기 →
+            </button>
+
+            <p class="subtle">
+              처음이라면 위쪽의 ‘안내 모드’를 켜두세요.
+            </p>
+          </div>
+
+          <div class="panel hero-card">
+            <div class="eyebrow">
+              SLOW ORDER CAFE
+            </div>
+
+            <div class="hero-cup" aria-hidden="true">
+              ☕
+            </div>
+
+            <h3>
+              오늘의 연습, 카페에서 주문하기
+            </h3>
+
+            <div class="mini-steps">
+              <div>
+                <strong>01</strong>
+                메뉴 고르기
+              </div>
+
+              <div>
+                <strong>02</strong>
+                주문 확인
+              </div>
+
+              <div>
+                <strong>03</strong>
+                결제 연습
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="feature-grid"
+          aria-label="연습장 특징"
+        >
+          <article class="panel">
+            <h3>차근차근 안내해요</h3>
+            <p>
+              다음에 무엇을 누를지,
+              단계마다 쉬운 말로 알려드려요.
+            </p>
+          </article>
+
+          <article class="panel">
+            <h3>실수해도 괜찮아요</h3>
+            <p>
+              잘못 담은 메뉴는 지우고,
+              이전 단계로 돌아갈 수 있어요.
+            </p>
+          </article>
+
+          <article class="panel">
+            <h3>부담 없이 반복해요</h3>
+            <p>
+              제한 시간도, 실제 결제도 없어요.
+              충분히 연습해 보세요.
+            </p>
+          </article>
+        </section>
+      `;
+      }
+
+      /* 매장 이용 / 포장 선택 */
+      function renderDining() {
+        return `
+        ${steps(0)}
+
+        <div class="heading-row">
+          <div>
+            <div class="eyebrow">
+              STEP 01
+            </div>
+
+            <h2>
+              어디에서 드시겠어요?
+            </h2>
+
+            <p class="subtle">
+              매장에서 드실지,
+              가지고 가실지 선택해 주세요.
+            </p>
+          </div>
+        </div>
+
+        ${guide(
+          "하나를 선택해 주세요.",
+          "원하는 버튼을 누른 뒤 아래의 ‘메뉴 고르기’를 눌러주세요.",
+        )}
+
+        <div class="choice-grid">
+          <button
+            class="choice${selected(state.dining === "here")}"
+            data-action="dining"
+            data-value="here"
+            aria-pressed="${state.dining === "here"}"
+          >
+            <span class="symbol" aria-hidden="true">
+              🪑
+            </span>
+
+            <strong>매장에서 먹기</strong>
+            <small>가게 안에서 마실게요</small>
+          </button>
+
+          <button
+            class="choice${selected(state.dining === "takeout")}"
+            data-action="dining"
+            data-value="takeout"
+            aria-pressed="${state.dining === "takeout"}"
+          >
+            <span class="symbol" aria-hidden="true">
+              🛍️
+            </span>
+
+            <strong>가지고 가기</strong>
+            <small>포장해서 가져갈게요</small>
+          </button>
+        </div>
+
+        <div class="actions">
+          <button data-action="home">
+            ← 시작 화면
+          </button>
+
+          <button
+            class="primary"
+            data-action="go-menu"
+            ${!state.dining ? "disabled" : ""}
+          >
+            메뉴 고르기 →
+          </button>
+        </div>
+      `;
+      }
+
+      /* 메뉴 선택 */
+      function renderMenu() {
+        const products = state.data.menu.filter(
+          (product) =>
+            state.category === "전체" || product.category === state.category,
+        );
+
+        const categories = [
+          "전체",
+          ...new Set(state.data.menu.map((product) => product.category)),
+        ];
+
+        return `
+        ${steps(1)}
+
+        <div class="heading-row">
+          <div>
+            <div class="eyebrow">
+              STEP 02 · ${diningName()}
+            </div>
+
+            <h2>
+              무엇을 드시겠어요?
+            </h2>
+
+            <p class="subtle">
+              메뉴를 누르면 온도와 크기를
+              선택할 수 있어요.
+            </p>
+          </div>
+
+          <button data-action="go-cart">
+            장바구니 ${totalQuantity()}잔
+          </button>
+        </div>
+
+        ${guide(
+          "마시고 싶은 음료를 눌러보세요.",
+          "온도·크기·수량을 선택하고 장바구니에 담으세요. 다 골랐다면 ‘주문 확인하기’를 눌러주세요.",
+        )}
+
+        <div class="menu-layout">
+          <section aria-label="메뉴 목록">
+            <div
+              class="tabs"
+              aria-label="메뉴 분류"
+            >
+              ${categories
+                .map(
+                  (category) => `
+                <button
+                  data-action="category"
+                  data-value="${esc(category)}"
+                  class="${selected(state.category === category)}"
+                  aria-pressed="${state.category === category}"
+                >
+                  ${esc(category)}
+                </button>
+              `,
+                )
+                .join("")}
+            </div>
+
+            <div class="products">
+              ${products
+                .map(
+                  (product) => `
+                <button
+                  class="product"
+                  data-action="product"
+                  data-id="${product.id}"
+                  aria-label="${esc(product.name)} ${money(product.price)} 옵션 선택"
+                >
+                  <span
+                    class="product-art"
+                    style="background: ${product.color}"
+                    aria-hidden="true"
+                  >
+                    ${product.emoji}
+                  </span>
+
+                  <span class="product-info">
+                    <strong>
+                      ${esc(product.name)}
+                    </strong>
+
+                    <small>
+                      ${esc(product.description)}
+                    </small>
+
+                    <span class="price">
+                      ${money(product.price)}
+                    </span>
+                  </span>
+                </button>
+              `,
+                )
+                .join("")}
+            </div>
+          </section>
+
+          <aside class="panel cart-side">
+            <h3>내 장바구니</h3>
+
+            <p class="subtle">
+              ${diningName()} · ${totalQuantity()}잔
+            </p>
+
+            ${
+              state.cart.length
+                ? `
+                  <ul>
+                    ${state.cart
+                      .map(
+                        (item) => `
+                      <li>
+                        <strong>
+                          ${esc(productById(item.id).name)}
+                          · ${item.quantity}잔
+                        </strong>
+
+                        <small>
+                          ${tempName(item.temperature)}
+                          /
+                          ${sizeById(item.size).name}
+                        </small>
+
+                        ${money(unitPrice(item) * item.quantity)}
+                      </li>
+                    `,
+                      )
+                      .join("")}
+                  </ul>
+                `
+                : `
+                  <div class="empty">
+                    아직 담은 메뉴가 없어요.
+                  </div>
+                `
+            }
+
+            <div class="sum">
+              <span>합계</span>
+              <span>${money(totalPrice())}</span>
+            </div>
+
+            <button
+              class="primary full"
+              data-action="go-cart"
+              ${!state.cart.length ? "disabled" : ""}
+            >
+              주문 확인하기 →
+            </button>
+          </aside>
+        </div>
+
+        <div class="actions">
+          <button data-action="go-dining">
+            ← 이용 방법 바꾸기
+          </button>
+        </div>
+      `;
+      }
+
+      /* 장바구니 */
+      function renderCart() {
+        return `
+        ${steps(2)}
+
+        <div class="eyebrow">
+          STEP 03
+        </div>
+
+        <h2>
+          담은 메뉴를 확인해 주세요.
+        </h2>
+
+        ${guide(
+          "잘못 담았어도 괜찮아요.",
+          "+와 −로 수량을 바꾸거나 ‘삭제’로 메뉴를 지울 수 있어요. 옵션을 바꾸려면 삭제한 뒤 메뉴를 다시 담아주세요.",
+        )}
+
+        <section class="panel">
+          ${
+            state.cart.length
+              ? state.cart
+                  .map((item, index) => {
+                    const product = productById(item.id);
+
+                    return `
+                    <article class="cart-item">
+                      <div
+                        class="cart-icon"
+                        style="background: ${product.color}"
+                        aria-hidden="true"
+                      >
+                        ${product.emoji}
+                      </div>
+
+                      <div class="cart-detail">
+                        <strong>
+                          ${esc(product.name)}
+                        </strong>
+
+                        <small>
+                          ${tempName(item.temperature)}
+                          /
+                          ${sizeById(item.size).name}
+                          · 1잔 ${money(unitPrice(item))}
+                        </small>
+                      </div>
+
+                      <div class="qty">
+                        <button
+                          data-action="decrease"
+                          data-index="${index}"
+                          aria-label="${esc(product.name)} 수량 줄이기"
+                          ${item.quantity <= 1 ? "disabled" : ""}
+                        >
+                          −
+                        </button>
+
+                        <output aria-label="수량">
+                          ${item.quantity}
+                        </output>
+
+                        <button
+                          data-action="increase"
+                          data-index="${index}"
+                          aria-label="${esc(product.name)} 수량 늘리기"
+                          ${item.quantity >= 10 ? "disabled" : ""}
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      <div class="item-total">
+                        ${money(unitPrice(item) * item.quantity)}
+                      </div>
+
+                      <button
+                        class="danger"
+                        data-action="remove"
+                        data-index="${index}"
+                        aria-label="${esc(product.name)} 삭제"
+                      >
+                        삭제
+                      </button>
+                    </article>
+                  `;
+                  })
+                  .join("")
+              : `
+                <div class="empty">
+                  장바구니가 비었어요.
+                  메뉴를 골라 주세요.
+                </div>
+              `
+          }
+
+          <div class="sum">
+            <span>
+              총 ${totalQuantity()}잔 · ${diningName()}
+            </span>
+
+            <span>
+              ${money(totalPrice())}
+            </span>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button data-action="go-menu">
+            ← 메뉴 더 담기
+          </button>
+
+          <button
+            class="primary"
+            data-action="go-payment"
+            ${!state.cart.length ? "disabled" : ""}
+          >
+            결제 연습하기 →
+          </button>
+        </div>
+      `;
+      }
+
+      /* 모의 결제 */
+      function renderPayment() {
+        return `
+        ${steps(3)}
+
+        <div class="eyebrow">
+          STEP 04
+        </div>
+
+        <h2>
+          마지막으로 결제를 연습해요.
+        </h2>
+
+        ${guide(
+          "결제 방법을 하나 선택해 주세요.",
+          "아래 ‘연습 결제 완료하기’를 누르면 끝나요. 카드를 넣거나 휴대전화를 접촉하지 않아도 돼요.",
+        )}
+
+        <div class="payment-layout">
+          <section class="panel">
+            <h3>
+              어떤 방법으로 결제할까요?
+            </h3>
+
+            <div class="choice-grid">
+              <button
+                class="choice${selected(state.payment === "card")}"
+                data-action="payment"
+                data-value="card"
+                aria-pressed="${state.payment === "card"}"
+                ${state.busy ? "disabled" : ""}
+              >
+                <span class="symbol" aria-hidden="true">
+                  💳
+                </span>
+
+                <strong>카드</strong>
+                <small>카드 결제 연습</small>
+              </button>
+
+              <button
+                class="choice${selected(state.payment === "mobile")}"
+                data-action="payment"
+                data-value="mobile"
+                aria-pressed="${state.payment === "mobile"}"
+                ${state.busy ? "disabled" : ""}
+              >
+                <span class="symbol" aria-hidden="true">
+                  📱
+                </span>
+
+                <strong>간편 결제</strong>
+                <small>휴대전화 결제 연습</small>
+              </button>
+            </div>
+
+            <p
+              class="subtle"
+              style="margin-top: 22px; margin-bottom: 0"
+            >
+              결제 수단을 고르는 화면 연습입니다.
+              실제 단말기의 카드 삽입·인식 과정은
+              재현하지 않아요.
+              카드번호나 개인정보는 입력하지 마세요.
+            </p>
+          </section>
+
+          <aside class="panel">
+            <h3>최종 주문 내용</h3>
+
+            <p class="subtle">
+              ${diningName()}
+            </p>
+
+            ${state.cart
+              .map(
+                (item) => `
+              <div class="receipt-line">
+                <span>
+                  ${esc(productById(item.id).name)}
+                  ${item.quantity}잔
+
+                  <br>
+
+                  <small>
+                    ${tempName(item.temperature)}
+                    /
+                    ${sizeById(item.size).name}
+                  </small>
+                </span>
+
+                <strong>
+                  ${money(unitPrice(item) * item.quantity)}
+                </strong>
+              </div>
+            `,
+              )
+              .join("")}
+
+            <div class="sum">
+              <span>연습 결제 금액</span>
+              <span>${money(totalPrice())}</span>
+            </div>
+          </aside>
+        </div>
+
+        <div
+          id="payError"
+          class="error-box"
+          role="alert"
+          ${state.payError ? "" : "hidden"}
+        >
+          ${esc(state.payError)}
+        </div>
+
+        <div class="actions">
+          <button
+            data-action="go-cart"
+            ${state.busy ? "disabled" : ""}
+          >
+            ← 주문 다시 확인
+          </button>
+
+          <button
+            class="primary"
+            data-action="submit"
+            ${!state.payment || state.busy ? "disabled" : ""}
+          >
+            ${
+              state.busy
+                ? "연습 결과를 확인하고 있어요…"
+                : "연습 결제 완료하기 →"
+            }
+          </button>
+        </div>
+
+        <p
+          class="subtle"
+          style="text-align: right"
+        >
+          실제 청구 금액은 0원입니다.
+        </p>
+      `;
+      }
+
+      /* 연습 완료 */
+      function renderComplete() {
+        const result = state.result;
+
+        return `
+        <section class="panel success">
+          <div
+            class="success-mark"
+            aria-hidden="true"
+          >
+            ✓
+          </div>
+
+          <div class="eyebrow">
+            PRACTICE COMPLETE
+          </div>
+
+          <h2>
+            주문 연습을 마쳤어요!
+          </h2>
+
+          <p>
+            메뉴 선택부터 결제 연습까지,
+            잘하셨어요.
+            <br>
+            혼자 해보고 싶다면 안내 모드를 끄고
+            다시 연습해 보세요.
+          </p>
+
+          <div class="order-number">
+            ${esc(result.orderNumber)}
+          </div>
+
+          <p class="subtle">
+            연습용 가상 주문번호 ·
+            실제 매장에서는 사용할 수 없어요.
+          </p>
+
+          <div class="receipt">
+            <div class="receipt-line">
+              <span>이용 방법</span>
+              <strong>
+                ${esc(result.diningName)}
+              </strong>
+            </div>
+
+            <div class="receipt-line">
+              <span>연습한 결제</span>
+              <strong>
+                ${esc(result.paymentName)}
+              </strong>
+            </div>
+
+            ${result.items
+              .map(
+                (item) => `
+              <div class="receipt-line">
+                <span>
+                  ${esc(item.name)}
+                  ${item.quantity}잔
+
+                  <br>
+
+                  <small>
+                    ${tempName(item.temperature)}
+                    /
+                    ${esc(item.sizeName)}
+                  </small>
+                </span>
+
+                <strong>
+                  ${money(item.subtotal)}
+                </strong>
+              </div>
+            `,
+              )
+              .join("")}
+
+            <div class="sum">
+              <span>연습 주문 합계</span>
+              <span>${money(result.total)}</span>
+            </div>
+
+            <p class="subtle">
+              실제 결제: 0원 ·
+              ${esc(result.completedAt)}
+              (한국 시간)
+            </p>
+          </div>
+
+          <button
+            class="primary"
+            data-action="restart"
+          >
+            다시 연습하기
+          </button>
+
+          <button
+            class="secondary"
+            data-action="restart-alone"
+          >
+            안내 없이 도전하기
+          </button>
+
+          <p
+            class="subtle"
+            style="margin-top: 25px; margin-bottom: 0"
+          >
+            매장마다 메뉴와 주문 순서는
+            다를 수 있어요.
+            <br>
+            어려울 때는 직원에게 도움을
+            요청해도 괜찮아요.
+          </p>
+        </section>
+      `;
+      }
+
+      /* 메뉴 옵션 창 열기 */
+      function openProduct(id) {
+        const product = productById(id);
+
+        state.draft = {
+          id: product.id,
+          temperature: product.temperatures[0],
+          size: "regular",
+          quantity: 1,
+        };
+
+        renderOptions();
+        dialog.showModal();
+      }
+
+      /* 온도, 크기, 수량 선택 창 */
+      function renderOptions() {
+        const draft = state.draft;
+        const product = productById(draft.id);
+
+        $("#optionContent").innerHTML = `
+        <div class="dialog-title">
+          <h2 id="optionTitle">
+            ${esc(product.name)}
+          </h2>
+
+          <button
+            class="close"
+            data-modal="close"
+            aria-label="옵션 선택 닫기"
+          >
+            ×
+          </button>
+        </div>
+
+        <p class="modal-help">
+          ${esc(product.description)}
+        </p>
+
+        ${
+          state.guide
+            ? `
+              <p class="modal-help">
+                온도와 크기를 고른 뒤
+                아래 ‘장바구니 담기’를 눌러주세요.
+              </p>
+            `
+            : ""
+        }
+
+        <h3 class="option-title">
+          1. 온도
+        </h3>
+
+        <div
+          class="option-row"
+          aria-label="온도 선택"
+        >
+          ${product.temperatures
+            .map(
+              (temperature) => `
+            <button
+              data-modal="temperature"
+              data-value="${temperature}"
+              class="${selected(draft.temperature === temperature)}"
+              aria-pressed="${draft.temperature === temperature}"
+            >
+              ${temperature === "HOT" ? "따뜻하게" : "차갑게"}
+
+              <small>
+                ${temperature}
+              </small>
+            </button>
+          `,
+            )
+            .join("")}
+        </div>
+
+        ${
+          product.temperatures.length === 1
+            ? `
+              <p
+                class="subtle"
+                style="margin: 8px 0"
+              >
+                이 메뉴는 차가운 음료로만 제공돼요.
+              </p>
+            `
+            : ""
+        }
+
+        <h3 class="option-title">
+          2. 크기
+        </h3>
+
+        <div
+          class="option-row"
+          aria-label="크기 선택"
+        >
+          ${state.data.sizes
+            .map(
+              (size) => `
+            <button
+              data-modal="size"
+              data-value="${size.id}"
+              class="${selected(draft.size === size.id)}"
+              aria-pressed="${draft.size === size.id}"
+            >
+              ${esc(size.name)}
+
+              <small>
+                ${size.extra ? "+" + money(size.extra) : "추가 금액 없음"}
+              </small>
+            </button>
+          `,
+            )
+            .join("")}
+        </div>
+
+        <h3 class="option-title">
+          3. 수량
+        </h3>
+
+        <div class="qty">
+          <button
+            data-modal="minus"
+            aria-label="수량 줄이기"
+            ${draft.quantity <= 1 ? "disabled" : ""}
+          >
+            −
+          </button>
+
+          <output aria-label="수량">
+            ${draft.quantity}
+          </output>
+
+          <button
+            data-modal="plus"
+            aria-label="수량 늘리기"
+            ${draft.quantity >= 10 ? "disabled" : ""}
+          >
+            +
+          </button>
+
+          <span class="subtle">
+            최대 10잔
+          </span>
+        </div>
+
+        <div
+          class="sum"
+          style="margin-top: 25px"
+        >
+          <span>담을 금액</span>
+
+          <span>
+            ${money(unitPrice(draft) * draft.quantity)}
+          </span>
+        </div>
+
+        <button
+          class="primary full"
+          data-modal="add"
+        >
+          장바구니 담기
+        </button>
+      `;
+      }
+
+      /* 선택한 메뉴를 장바구니에 추가 */
+      function addDraft() {
+        const draft = state.draft;
+        const key = itemKey(draft);
+
+        const found = state.cart.find((item) => itemKey(item) === key);
+
+        if (found && found.quantity + draft.quantity > 10) {
+          alert(
+            "같은 옵션의 음료는 최대 10잔까지 담을 수 있어요. " +
+              "수량을 줄이거나 장바구니를 확인해 주세요.",
+          );
+
+          return;
+        }
+
+        if (!found && state.cart.length >= 20) {
+          alert(
+            "서로 다른 옵션은 최대 20개까지 담을 수 있어요. " +
+              "장바구니를 정리해 주세요.",
+          );
+
+          return;
+        }
+
+        if (found) {
+          found.quantity += draft.quantity;
+        } else {
+          state.cart.push({
+            ...draft,
+          });
+        }
+
+        dialog.close();
+        render();
+
+        toast(
+          productById(draft.id).name + " " + draft.quantity + "잔을 담았어요.",
+        );
+
+        const trigger = main.querySelector(
+          `[data-action="product"][data-id="${draft.id}"]`,
+        );
+
+        if (trigger) {
+          trigger.focus();
+        }
+      }
+
+      /* 새 연습 시작 */
+      function reset(screen = "home", alone = false) {
+        if (dialog.open) {
+          dialog.close();
+        }
+
+        state.dining = null;
+        state.category = "전체";
+        state.cart = [];
+        state.payment = null;
+        state.draft = null;
+        state.busy = false;
+        state.result = null;
+        state.payError = "";
+
+        if (alone) {
+          state.guide = false;
+        }
+
+        go(screen);
+      }
+
+      /* 처음으로 이동 */
+      function home() {
+        if (state.busy) {
+          return;
+        }
+
+        if (
+          state.screen !== "complete" &&
+          state.cart.length &&
+          !confirm(
+            "처음으로 돌아가면 담은 메뉴가 지워져요. " + "다시 시작할까요?",
+          )
+        ) {
+          return;
+        }
+
+        reset();
+      }
+
+      /* 브라우저에서 연습 결과 만들기: 서버 전송·실제 주문 없음 */
+      function submit() {
+        if (state.busy || !state.payment || !state.cart.length) {
+          return;
+        }
+
+        state.busy = true;
+        state.payError = "";
+        render();
+        announce("연습 결제 결과를 만들고 있어요.");
+
+        const items = state.cart.map((item) => {
+          const product = productById(item.id);
+          const price = unitPrice(item);
+          return {
+            name: product.name,
+            temperature: item.temperature,
+            sizeName: sizeById(item.size).name,
+            quantity: item.quantity,
+            unitPrice: price,
+            subtotal: price * item.quantity,
+          };
+        });
+
+        const now = new Date();
+        const completedAt =
+          [
+            now.getFullYear(),
+            String(now.getMonth() + 1).padStart(2, "0"),
+            String(now.getDate()).padStart(2, "0"),
+          ].join(".") +
+          " " +
+          [
+            String(now.getHours()).padStart(2, "0"),
+            String(now.getMinutes()).padStart(2, "0"),
+          ].join(":");
+
+        state.result = {
+          practiceOnly: true,
+          orderNumber:
+            "연습-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
+          diningName: state.dining === "here" ? "매장 이용" : "포장",
+          paymentName:
+            state.payment === "card" ? "카드 결제 연습" : "간편 결제 연습",
+          items,
+          total: items.reduce((sum, item) => sum + item.subtotal, 0),
+          quantity: items.reduce((sum, item) => sum + item.quantity, 0),
+          completedAt,
+        };
+
+        state.busy = false;
+        go("complete");
+        announce("주문 연습을 마쳤어요. 실제 결제는 이루어지지 않았습니다.");
+      }
+
+      /* 메인 화면 버튼 이벤트 */
+      main.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-action]");
+
+        if (!button || button.disabled || state.busy) {
+          return;
+        }
+
+        const action = button.dataset.action;
+
+        if (action === "start") {
+          go("dining");
+        } else if (action === "home") {
+          home();
+        } else if (action === "dining") {
+          state.dining = button.dataset.value;
+
+          render();
+
+          const current = main.querySelector(
+            `[data-action="dining"][data-value="${state.dining}"]`,
+          );
+
+          if (current) {
+            current.focus();
+          }
+
+          announce(diningName() + " 선택됨");
+        } else if (action === "go-dining") {
+          go("dining");
+        } else if (action === "go-menu" && state.dining) {
+          go("menu");
+        } else if (action === "category") {
+          state.category = button.dataset.value;
+
+          render();
+
+          const current = [
+            ...main.querySelectorAll('[data-action="category"]'),
+          ].find((element) => element.dataset.value === state.category);
+
+          if (current) {
+            current.focus();
+          }
+
+          announce(state.category + " 메뉴를 표시합니다.");
+        } else if (action === "product") {
+          openProduct(button.dataset.id);
+        } else if (action === "go-cart" && state.dining) {
+          go("cart");
+        } else if (action === "go-payment" && state.cart.length) {
+          state.payError = "";
+          go("payment");
+        } else if (["increase", "decrease", "remove"].includes(action)) {
+          const index = Number(button.dataset.index);
+
+          const item = state.cart[index];
+
+          if (!item) {
+            return;
+          }
+
+          if (action === "remove") {
+            const name = productById(item.id).name;
+
+            state.cart.splice(index, 1);
+
+            toast(name + " 메뉴를 삭제했어요.");
+          } else {
+            item.quantity = Math.max(
+              1,
+              Math.min(10, item.quantity + (action === "increase" ? 1 : -1)),
+            );
+          }
+
+          render();
+
+          const controls = [
+            ...main.querySelectorAll(`[data-action="${action}"]`),
+          ];
+
+          const focusTarget =
+            controls[Math.min(index, controls.length - 1)] ||
+            main.querySelector('[data-action="go-menu"]');
+
+          if (focusTarget) {
+            focusTarget.focus();
+          }
+
+          announce(
+            "장바구니 " + totalQuantity() + "잔, 합계 " + money(totalPrice()),
+          );
+        } else if (action === "payment") {
+          state.payment = button.dataset.value;
+
+          render();
+
+          const current = main.querySelector(
+            `[data-action="payment"][data-value="${state.payment}"]`,
+          );
+
+          if (current) {
+            current.focus();
+          }
+
+          announce(
+            (state.payment === "card" ? "카드" : "간편 결제") + " 선택됨",
+          );
+        } else if (action === "submit") {
+          submit();
+        } else if (action === "restart") {
+          reset("dining");
+        } else if (action === "restart-alone") {
+          reset("dining", true);
+        }
+      });
+
+      /* 옵션 선택 창 버튼 이벤트 */
+      dialog.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-modal]");
+
+        if (!button || button.disabled) {
+          return;
+        }
+
+        const action = button.dataset.modal;
+        const value = button.dataset.value;
+
+        if (action === "close") {
+          dialog.close();
+          return;
+        }
+
+        if (action === "add") {
+          addDraft();
+          return;
+        }
+
+        if (action === "temperature") {
+          state.draft.temperature = value;
+        } else if (action === "size") {
+          state.draft.size = value;
+        } else if (action === "minus") {
+          state.draft.quantity = Math.max(1, state.draft.quantity - 1);
+        } else if (action === "plus") {
+          state.draft.quantity = Math.min(10, state.draft.quantity + 1);
+        }
+
+        renderOptions();
+
+        const target = [...dialog.querySelectorAll("[data-modal]")].find(
+          (element) =>
+            element.dataset.modal === action &&
+            (!value || element.dataset.value === value),
+        );
+
+        if (target) {
+          target.focus();
+        }
+
+        announce(
+          "선택한 금액 " + money(unitPrice(state.draft) * state.draft.quantity),
+        );
+      });
+
+      /* 상단 설정 버튼 */
+      $("#homeButton").addEventListener("click", home);
+
+      $("#guideToggle").addEventListener("click", () => {
+        if (!state.data || state.busy) {
+          return;
+        }
+
+        state.guide = !state.guide;
+
+        render();
+
+        if (dialog.open) {
+          renderOptions();
+        }
+
+        announce(state.guide ? "안내 모드를 켰어요." : "안내 모드를 껐어요.");
+      });
+
+      $("#fontToggle").addEventListener("click", () => {
+        state.large = !state.large;
+        render();
+      });
+
+      /* 메뉴 데이터를 페이지 안에서 바로 불러옵니다. */
+      function load() {
+        state.data = INITIAL_DATA;
+        go("home");
+      }
+      load();
+    </script>
+  </body>
+</html>
